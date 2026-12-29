@@ -1,0 +1,14 @@
+invalid temperature format | BMC-23,2026-11-21T08:32:00+05:30,nan,C,1010,ON,GRID
+invalid timestamp: 2026-11-21 07:20:00 | BMC-19,2026-11-21 07:20:00,11.2,C,940,ON,GRID
+invalid cooler ID | BMC-7,2026-11-21T13:00:00+05:30,3.5,C,1100,OFF,GRID
+invalid temperature format | BMC-01,2026-11-21T09:20:00+05:30,ERR,C,812,ON,GRID
+invalid compressor | BMC-15,2026-11-21T10:12:00+05:30,7.7,C,1488,1,GRID
+expected 7 columns | ###### buffer overflow ######
+invalid cooler ID | ,2026-11-21T08:04:00+05:30,9.1,C,655,ON,GRID
+invalid volume format | BMC-07,2026-11-21T11:44:00+05:30,3.4,C,1.5e3,OFF,GRID
+unsupported unit | BMC-11,2026-11-21T06:40:00+05:30,3.6,K,701,OFF,GRID
+expected 7 columns | BMC-22,2026-11-21T08:30:00+05:30,12.0,C,980,ON,GRID,EXTRA
+invalid power | BMC-18,2026-11-20T23:40:00Z,3.7,C,402,OFF,MAINS
+temperature outside allowed range | BMC-14,2026-11-21T10:10:00+05:30,85.0,C,1290,ON,GRID
+invalid volume format | BMC-06,2026-11-21T08:02:00+05:30,9.4,C,-,ON,GRID
+expected 7 columns | BMC-03,2026-11-21T07:14:00+05:30,4.

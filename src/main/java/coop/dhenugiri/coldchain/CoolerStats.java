@@ -1,25 +1,36 @@
+
 package coop.dhenugiri.coldchain;
 
 import java.time.Instant;
 
-/** Running statistics for one cooler, updated as lines arrive. Written to output/cooler_stats.csv. */
+/**
+ * Running statistics for one cooler.
+ * Thread-safe updates from multiple gateway threads.
+ */
 public final class CoolerStats {
 
     private final String coolerId;
+
     private int linesAccepted;
+
     private int maxTempTenths = Integer.MIN_VALUE;
+
     private Instant lastSeen;
 
     public CoolerStats(String coolerId) {
         this.coolerId = coolerId;
     }
 
-    /** Called for every line that parsed, including duplicates. */
-    public void record(Reading r) {
+    /**
+     * Called for every valid parsed line, including duplicates.
+     */
+    public synchronized void record(Reading r) {
         linesAccepted++;
+
         if (r.tempTenths() > maxTempTenths) {
             maxTempTenths = r.tempTenths();
         }
+
         if (lastSeen == null || r.at().isAfter(lastSeen)) {
             lastSeen = r.at();
         }
@@ -29,15 +40,15 @@ public final class CoolerStats {
         return coolerId;
     }
 
-    public int linesAccepted() {
+    public synchronized int linesAccepted() {
         return linesAccepted;
     }
 
-    public int maxTempTenths() {
+    public synchronized int maxTempTenths() {
         return maxTempTenths;
     }
 
-    public Instant lastSeen() {
+    public synchronized Instant lastSeen() {
         return lastSeen;
     }
 }

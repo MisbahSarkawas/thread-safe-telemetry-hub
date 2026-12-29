@@ -1,0 +1,1 @@
+files=6 lines=11617 readings=11416 duplicates=187 rejected=14 coolers=24 WARM_MILK=4 POWER_GAP=5 SENSOR_STUCK=2 SILENT_COOLER=5

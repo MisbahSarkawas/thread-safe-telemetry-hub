@@ -1,12 +1,81 @@
+
 package coop.dhenugiri.coldchain.alerts;
 
-/**
- * YOUR tests for POWER_GAP. Write at least three, in the style of SilentCoolerRuleTest. Cover:
- * <ul>
- *   <li>NONE for exactly 20 minutes before GRID returns (alert) and for 18 minutes (no alert);</li>
- *   <li>power coming back on the diesel generator (DG) and the detail text "restored=DG";</li>
- *   <li>NONE until the last reading of the day ("restored=NOT_RESTORED").</li>
- * </ul>
- */
+import static coop.dhenugiri.coldchain.TestReadings.at;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import coop.dhenugiri.coldchain.Power;
+import coop.dhenugiri.coldchain.Reading;
+
 class PowerGapRuleTest {
+
+    private final PowerGapRule rule = new PowerGapRule();
+
+    private Reading reading(String time, Power power) {
+        Reading base = at(time, 36, 800);
+
+        return new Reading(
+                base.coolerId(),
+                base.at(),
+                base.tempTenths(),
+                base.volumeLitres(),
+                base.compressorOn(),
+                power
+        );
+    }
+
+    @Test
+    void exactlyTwentyMinutesBeforeGridReturnsIsAnAlert() {
+
+        List<Alert> alerts = rule.evaluate("BMC-99", List.of(
+                reading("10:00", Power.NONE),
+                reading("10:20", Power.GRID)
+        ));
+
+        assertEquals(1, alerts.size());
+        assertEquals("restored=GRID", alerts.get(0).detail());
+        assertEquals(20, alerts.get(0).minutes());
+    }
+
+    @Test
+    void eighteenMinutesBeforeGridReturnsIsNotAnAlert() {
+
+        List<Alert> alerts = rule.evaluate("BMC-99", List.of(
+                reading("10:00", Power.NONE),
+                reading("10:18", Power.GRID)
+        ));
+
+        assertEquals(0, alerts.size());
+    }
+
+    @Test
+    void generatorRestorationShowsDG() {
+
+        List<Alert> alerts = rule.evaluate("BMC-99", List.of(
+                reading("10:00", Power.NONE),
+                reading("10:25", Power.DG)
+        ));
+
+        assertEquals(1, alerts.size());
+        assertEquals("restored=DG", alerts.get(0).detail());
+        assertEquals(25, alerts.get(0).minutes());
+    }
+
+    @Test
+    void powerNotRestoredUntilLastReading() {
+
+        List<Alert> alerts = rule.evaluate("BMC-99", List.of(
+                reading("10:00", Power.GRID),
+                reading("10:05", Power.NONE),
+                reading("10:30", Power.NONE)
+        ));
+
+        assertEquals(1, alerts.size());
+        assertEquals("restored=NOT_RESTORED", alerts.get(0).detail());
+        assertEquals(25, alerts.get(0).minutes());
+    }
 }
